@@ -56,12 +56,13 @@ export interface MediaSlot {
 // ---- Posts ----
 export interface Post extends BaseRecord {
   brand_id: string;
-  platform:
+  platforms: (
     | "TikTok"
     | "Instagram"
     | "Facebook"
     | "Shopee Feed"
-    | "YouTube Shorts";
+    | "YouTube Shorts"
+  )[];
   caption: string | null;
   status: "Draft" | "Scheduled" | "Published";
   scheduled_at: string | null;

@@ -13,15 +13,22 @@ import RecordGrid from "@/components/records/RecordGrid";
 import RecordModal, { type FieldDef } from "@/components/records/RecordModal";
 import Badge from "@/components/ui/Badge";
 import PostMediaModal from "@/components/media/PostMediaModal";
+import PostCalendar from "@/components/posts/PostCalendar";
 import type { Post, PostMedia } from "@/types";
 import { truncate } from "@/lib/utils";
+
+const POST_VIEW_OPTIONS: { mode: "table" | "grid" | "calendar"; icon: string; label: string }[] = [
+  { mode: "table", icon: "☰", label: "Table" },
+  { mode: "grid", icon: "▦", label: "Grid" },
+  { mode: "calendar", icon: "📅", label: "Calendar" },
+];
 
 const POST_FIELDS: FieldDef[] = [
   { key: "brand_id", label: "Brand", type: "select", required: true },
   {
-    key: "platform",
-    label: "Platform",
-    type: "select",
+    key: "platforms",
+    label: "Platforms",
+    type: "multi-select",
     required: true,
     options: ["TikTok", "Instagram", "Facebook", "Shopee Feed", "YouTube Shorts"],
   },
@@ -45,7 +52,7 @@ const FILTER_GROUPS: FilterGroup[] = [
   {
     key: "platform",
     label: "Platform",
-    accessor: (r) => r.platform as string | undefined,
+    accessor: (r) => r.platforms as string[] | undefined,
   },
   {
     key: "status",
@@ -74,13 +81,29 @@ export default function PostsPage() {
   const [mediaPost, setMediaPost] = useState<Post | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
+  // Migrate old `platform` (string) → `platforms` (array) for backward compat
+  const migrated = useMemo(
+    () =>
+      posts.map((p) => {
+        const raw = p as Post & { platform?: string };
+        if (!p.platforms && raw.platform) {
+          return { ...p, platforms: [raw.platform] } as Post;
+        }
+        if (!p.platforms) {
+          return { ...p, platforms: [] as string[] } as Post;
+        }
+        return p;
+      }),
+    [posts]
+  );
+
   const enriched = useMemo(
     () =>
-      posts.map((p) => ({
+      migrated.map((p) => ({
         ...p,
         _brandName: getBrandById(p.brand_id)?.name || "",
       })),
-    [posts, getBrandById]
+    [migrated, getBrandById]
   );
 
   const searched = useMemo(() => {
@@ -89,7 +112,7 @@ export default function PostsPage() {
     return enriched.filter(
       (p) =>
         p.caption?.toLowerCase().includes(q) ||
-        p.platform.toLowerCase().includes(q) ||
+        p.platforms.some((pl) => pl.toLowerCase().includes(q)) ||
         p._brandName.toLowerCase().includes(q)
     );
   }, [enriched, searchQuery]);
@@ -135,12 +158,16 @@ export default function PostsPage() {
       },
     },
     {
-      key: "platform",
-      label: "Platform",
-      render: (p) => {
-        const colors = PLATFORM_COLORS[p.platform] || { color: "#888", colorLight: "#f5f5f5" };
-        return <Badge label={p.platform} variant="brand" color={colors.color} colorLight={colors.colorLight} />;
-      },
+      key: "platforms",
+      label: "Platforms",
+      render: (p) => (
+        <div className="flex flex-wrap gap-1">
+          {p.platforms.map((pl) => {
+            const colors = PLATFORM_COLORS[pl] || { color: "#888", colorLight: "#f5f5f5" };
+            return <Badge key={pl} label={pl} variant="brand" color={colors.color} colorLight={colors.colorLight} />;
+          })}
+        </div>
+      ),
     },
     {
       key: "caption",
@@ -229,6 +256,7 @@ export default function PostsPage() {
         title="Social Posts"
         showViewToggle
         viewMode={viewMode}
+        viewOptions={POST_VIEW_OPTIONS}
         onViewModeChange={setViewMode}
         onSearch={setSearchQuery}
         onAdd={() => {
@@ -249,7 +277,17 @@ export default function PostsPage() {
       />
       <StatsRow stats={stats} />
 
-      {viewMode === "table" ? (
+      {viewMode === "calendar" ? (
+        <PostCalendar
+          data={displayData}
+          onEdit={(p) => {
+            setEditingPost(p);
+            setModalOpen(true);
+          }}
+          onMediaOpen={(p) => setMediaPost(p)}
+          getBrandColor={getBrandColor}
+        />
+      ) : viewMode === "table" ? (
         <div className="px-6">
           <RecordTable
             data={displayData}
@@ -289,7 +327,6 @@ export default function PostsPage() {
           data={displayData}
           renderCard={(p) => {
             const firstImage = p.media.find((m) => m.type === "image");
-            const platformColors = PLATFORM_COLORS[p.platform] || { color: "#888", colorLight: "#f5f5f5" };
             return (
               <div className="bg-surface border border-border rounded-xl overflow-hidden group">
                 <div className="aspect-video bg-bg flex items-center justify-center relative">
@@ -302,8 +339,11 @@ export default function PostsPage() {
                   ) : (
                     <span className="text-3xl text-hint">📱</span>
                   )}
-                  <div className="absolute top-2 left-2">
-                    <Badge label={p.platform} variant="brand" color={platformColors.color} colorLight={platformColors.colorLight} />
+                  <div className="absolute top-2 left-2 flex flex-wrap gap-1">
+                    {p.platforms.map((pl) => {
+                      const colors = PLATFORM_COLORS[pl] || { color: "#888", colorLight: "#f5f5f5" };
+                      return <Badge key={pl} label={pl} variant="brand" color={colors.color} colorLight={colors.colorLight} />;
+                    })}
                   </div>
                 </div>
                 <div className="p-3">

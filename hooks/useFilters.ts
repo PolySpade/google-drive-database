@@ -5,7 +5,7 @@ import { useState, useMemo, useCallback } from "react";
 export interface FilterGroup {
   key: string;
   label: string;
-  accessor: (record: Record<string, unknown>) => string | null | undefined;
+  accessor: (record: Record<string, unknown>) => string | string[] | null | undefined;
 }
 
 interface UseFiltersReturn {
@@ -34,7 +34,11 @@ export function useFilters(
       const values = new Set<string>();
       for (const record of data) {
         const val = group.accessor(record);
-        if (val) values.add(val);
+        if (Array.isArray(val)) {
+          for (const v of val) if (v) values.add(v);
+        } else if (val) {
+          values.add(val);
+        }
       }
       options[group.key] = Array.from(values).sort();
     }
@@ -49,7 +53,11 @@ export function useFilters(
         if (!active || active.size === 0) continue;
 
         const val = group.accessor(record);
-        if (!val || !active.has(val)) return false;
+        if (Array.isArray(val)) {
+          if (!val.some((v) => active.has(v))) return false;
+        } else {
+          if (!val || !active.has(val)) return false;
+        }
       }
       return true;
     });

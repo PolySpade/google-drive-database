@@ -8,7 +8,7 @@ import type { Brand } from "@/types";
 export interface FieldDef {
   key: string;
   label: string;
-  type: "text" | "number" | "select" | "date" | "email" | "url" | "textarea" | "badge";
+  type: "text" | "number" | "select" | "multi-select" | "date" | "email" | "url" | "textarea" | "badge";
   required?: boolean;
   options?: string[];
   placeholder?: string;
@@ -42,7 +42,7 @@ export default function RecordModal({
     } else {
       const defaults: Record<string, unknown> = {};
       for (const field of fields) {
-        defaults[field.key] = field.type === "number" ? 0 : "";
+        defaults[field.key] = field.type === "number" ? 0 : field.type === "multi-select" ? [] : "";
       }
       setFormData(defaults);
     }
@@ -86,7 +86,39 @@ export default function RecordModal({
               {field.required && <span className="text-red ml-0.5">*</span>}
             </label>
 
-            {field.type === "select" || field.type === "badge" ? (
+            {field.type === "multi-select" ? (
+              <div className="flex flex-wrap gap-1.5">
+                {field.options?.map((opt) => {
+                  const selected = Array.isArray(formData[field.key])
+                    ? (formData[field.key] as string[]).includes(opt)
+                    : false;
+                  return (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => {
+                        const current = Array.isArray(formData[field.key])
+                          ? (formData[field.key] as string[])
+                          : [];
+                        setValue(
+                          field.key,
+                          selected
+                            ? current.filter((v) => v !== opt)
+                            : [...current, opt]
+                        );
+                      }}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-colors border ${
+                        selected
+                          ? "bg-accent text-white border-accent"
+                          : "bg-bg text-muted border-border hover:border-border-mid hover:text-text"
+                      }`}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : field.type === "select" || field.type === "badge" ? (
               <select
                 value={String(formData[field.key] || "")}
                 onChange={(e) => setValue(field.key, e.target.value)}

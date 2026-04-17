@@ -3,12 +3,13 @@
 import { useState } from "react";
 import Button from "@/components/ui/Button";
 
-export type ViewMode = "table" | "grid" | "gallery";
+export type ViewMode = "table" | "grid" | "gallery" | "calendar";
 
 interface TopbarProps {
   title: string;
   showViewToggle?: boolean;
   viewMode?: ViewMode;
+  viewOptions?: { mode: ViewMode; icon: string; label: string }[];
   onViewModeChange?: (mode: ViewMode) => void;
   onSearch?: (query: string) => void;
   onAdd?: () => void;
@@ -16,7 +17,7 @@ interface TopbarProps {
   children?: React.ReactNode;
 }
 
-const VIEW_OPTIONS: { mode: ViewMode; icon: string; label: string }[] = [
+const DEFAULT_VIEW_OPTIONS: { mode: ViewMode; icon: string; label: string }[] = [
   { mode: "table", icon: "☰", label: "Table" },
   { mode: "grid", icon: "▦", label: "Grid" },
   { mode: "gallery", icon: "🖼", label: "Gallery" },
@@ -26,6 +27,7 @@ export default function Topbar({
   title,
   showViewToggle = false,
   viewMode = "table",
+  viewOptions,
   onViewModeChange,
   onSearch,
   onAdd,
@@ -57,7 +59,7 @@ export default function Topbar({
         {/* View toggle */}
         {showViewToggle && onViewModeChange && (
           <div className="flex items-center bg-bg border border-border rounded-lg overflow-hidden">
-            {VIEW_OPTIONS.map((opt) => (
+            {(viewOptions || DEFAULT_VIEW_OPTIONS).map((opt) => (
               <button
                 key={opt.mode}
                 onClick={() => onViewModeChange(opt.mode)}

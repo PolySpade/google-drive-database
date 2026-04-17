@@ -11,14 +11,15 @@ import type { BaseRecord } from "@/types";
 
 export async function GET(
   request: NextRequest,
-  { params }: { params: { table: string } }
+  { params }: { params: Promise<{ table: string }> }
 ) {
   const ctx = await getRequestContext(request);
   if (isErrorResponse(ctx)) return ctx;
   const { drive, rootFolderId } = ctx;
 
   try {
-    const tableName = validateTableName(params.table);
+    const { table } = await params;
+    const tableName = validateTableName(table);
     const checkOnly = request.nextUrl.searchParams.get("check") === "true";
     const cachedMt = request.headers.get("X-Cached-ModifiedTime");
 
@@ -47,14 +48,15 @@ export async function GET(
 
 export async function POST(
   request: NextRequest,
-  { params }: { params: { table: string } }
+  { params }: { params: Promise<{ table: string }> }
 ) {
   const ctx = await getRequestContext(request);
   if (isErrorResponse(ctx)) return ctx;
   const { drive, rootFolderId } = ctx;
 
   try {
-    const tableName = validateTableName(params.table);
+    const { table } = await params;
+    const tableName = validateTableName(table);
     const body = await request.json();
     const manifest = await loadManifest(drive, rootFolderId);
     const fileEntry = manifest.files[tableName];

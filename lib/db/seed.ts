@@ -34,10 +34,10 @@ const SEED_PRODUCTS: Product[] = [
 ];
 
 const SEED_POSTS: Post[] = [
-  { id: "po1", brand_id: "b1", platform: "TikTok", caption: "RG35XX H unboxing — best budget handheld 2024!", status: "Published", scheduled_at: null, reach: "12.5K", media: [], created_at: now, updated_at: now },
-  { id: "po2", brand_id: "b2", platform: "Instagram", caption: "New racket drop: DS-BOOM-10 🏸", status: "Scheduled", scheduled_at: "2026-04-15", reach: null, media: [], created_at: now, updated_at: now },
-  { id: "po3", brand_id: "b3", platform: "Facebook", caption: "Brown sugar syrup now available for pre-order!", status: "Draft", scheduled_at: null, reach: null, media: [], created_at: now, updated_at: now },
-  { id: "po4", brand_id: "b1", platform: "YouTube Shorts", caption: "Miyoo Mini Plus vs RG35XX H comparison", status: "Published", scheduled_at: null, reach: "8.2K", media: [], created_at: now, updated_at: now },
+  { id: "po1", brand_id: "b1", platforms: ["TikTok", "Instagram"], caption: "RG35XX H unboxing — best budget handheld 2024!", status: "Published", scheduled_at: null, reach: "12.5K", media: [], created_at: now, updated_at: now },
+  { id: "po2", brand_id: "b2", platforms: ["Instagram"], caption: "New racket drop: DS-BOOM-10 🏸", status: "Scheduled", scheduled_at: "2026-04-15", reach: null, media: [], created_at: now, updated_at: now },
+  { id: "po3", brand_id: "b3", platforms: ["Facebook", "Instagram"], caption: "Brown sugar syrup now available for pre-order!", status: "Draft", scheduled_at: null, reach: null, media: [], created_at: now, updated_at: now },
+  { id: "po4", brand_id: "b1", platforms: ["YouTube Shorts", "TikTok"], caption: "Miyoo Mini Plus vs RG35XX H comparison", status: "Published", scheduled_at: null, reach: "8.2K", media: [], created_at: now, updated_at: now },
 ];
 
 const SEED_SUPPLIERS: Supplier[] = [
