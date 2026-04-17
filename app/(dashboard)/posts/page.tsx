@@ -39,7 +39,7 @@ const POST_FIELDS: FieldDef[] = [
     type: "select",
     options: ["Draft", "Scheduled", "Published"],
   },
-  { key: "scheduled_at", label: "Scheduled date", type: "date" },
+  { key: "scheduled_at", label: "Scheduled date & time", type: "datetime" },
   { key: "reach", label: "Reach", type: "text", placeholder: "e.g. 12.5K" },
 ];
 
@@ -61,6 +61,19 @@ const FILTER_GROUPS: FilterGroup[] = [
   },
 ];
 
+function formatSchedule(dt: string | null): string | null {
+  if (!dt) return null;
+  const [date, time] = dt.split("T");
+  if (!date) return null;
+  const d = new Date(date + "T00:00:00");
+  const dateStr = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+  if (!time) return dateStr;
+  const [h, m] = time.split(":").map(Number);
+  const ampm = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 || 12;
+  return `${dateStr}, ${h12}:${String(m).padStart(2, "0")} ${ampm}`;
+}
+
 const PLATFORM_COLORS: Record<string, { color: string; colorLight: string }> = {
   TikTok: { color: "#1A1916", colorLight: "#F0F0EE" },
   Instagram: { color: "#8B2020", colorLight: "#FAEBEB" },
@@ -81,18 +94,23 @@ export default function PostsPage() {
   const [mediaPost, setMediaPost] = useState<Post | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Migrate old `platform` (string) → `platforms` (array) for backward compat
+  // Migrate old data for backward compat
   const migrated = useMemo(
     () =>
       posts.map((p) => {
-        const raw = p as Post & { platform?: string };
-        if (!p.platforms && raw.platform) {
-          return { ...p, platforms: [raw.platform] } as Post;
+        let post = p;
+        // platform (string) → platforms (array)
+        const raw = post as Post & { platform?: string };
+        if (!post.platforms && raw.platform) {
+          post = { ...post, platforms: [raw.platform] } as Post;
+        } else if (!post.platforms) {
+          post = { ...post, platforms: [] as string[] } as Post;
         }
-        if (!p.platforms) {
-          return { ...p, platforms: [] as string[] } as Post;
+        // date-only scheduled_at → datetime (default 12:00 PM)
+        if (post.scheduled_at && !post.scheduled_at.includes("T")) {
+          post = { ...post, scheduled_at: `${post.scheduled_at}T12:00` };
         }
-        return p;
+        return post;
       }),
     [posts]
   );
@@ -144,9 +162,9 @@ export default function PostsPage() {
       width: "48px",
       render: (p) => {
         const firstImage = p.media.find((m) => m.type === "image");
-        return firstImage?.drive_thumb_url ? (
+        return firstImage?.drive_file_id ? (
           <img
-            src={firstImage.drive_thumb_url}
+            src={`/api/drive/thumb/${firstImage.drive_file_id}`}
             alt=""
             className="w-10 h-10 rounded-md object-cover"
           />
@@ -195,13 +213,15 @@ export default function PostsPage() {
     },
     {
       key: "scheduled_at",
-      label: "Date",
-      render: (p) =>
-        p.scheduled_at ? (
-          <span className="font-mono text-xs text-muted">{p.scheduled_at}</span>
+      label: "Scheduled",
+      render: (p) => {
+        const formatted = formatSchedule(p.scheduled_at);
+        return formatted ? (
+          <span className="font-mono text-xs text-muted">{formatted}</span>
         ) : (
           <span className="text-hint text-xs">—</span>
-        ),
+        );
+      },
     },
     {
       key: "reach",
@@ -330,9 +350,9 @@ export default function PostsPage() {
             return (
               <div className="bg-surface border border-border rounded-xl overflow-hidden group">
                 <div className="aspect-video bg-bg flex items-center justify-center relative">
-                  {firstImage?.drive_thumb_url ? (
+                  {firstImage?.drive_file_id ? (
                     <img
-                      src={firstImage.drive_thumb_url}
+                      src={`/api/drive/thumb/${firstImage.drive_file_id}`}
                       alt=""
                       className="w-full h-full object-cover"
                     />

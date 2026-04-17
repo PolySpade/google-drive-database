@@ -29,27 +29,27 @@ export default function MediaSlot({
   const fileInputRef = useRef<HTMLInputElement>(null);
   const retryTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const thumbUrl = slot.drive_thumb_url;
   const isFilled = !!slot.drive_file_id;
   const isVideo = aspectRatio === "9/16";
+  const proxyUrl = slot.drive_file_id ? `/api/drive/thumb/${slot.drive_file_id}` : null;
 
-  // Reset image status when thumb URL changes
+  // Reset image status when file changes
   useEffect(() => {
-    if (thumbUrl) {
+    if (proxyUrl) {
       setImgStatus("loading");
       setRetryCount(0);
     }
-  }, [thumbUrl]);
+  }, [proxyUrl]);
 
   // Auto-retry on error (up to 5 times, 2s apart)
   const retryLoad = useCallback(() => {
-    if (retryCount < 5 && thumbUrl) {
+    if (retryCount < 5 && proxyUrl) {
       retryTimerRef.current = setTimeout(() => {
         setRetryCount((c) => c + 1);
         setImgStatus("loading");
       }, 2000);
     }
-  }, [retryCount, thumbUrl]);
+  }, [retryCount, proxyUrl]);
 
   useEffect(() => {
     return () => {
@@ -79,10 +79,10 @@ export default function MediaSlot({
   };
 
   // Cache-bust URL for retries
-  const imgSrc = thumbUrl
+  const imgSrc = proxyUrl
     ? retryCount > 0
-      ? `${thumbUrl}${thumbUrl.includes("?") ? "&" : "?"}retry=${retryCount}`
-      : thumbUrl
+      ? `${proxyUrl}?retry=${retryCount}`
+      : proxyUrl
     : "";
 
   return (
@@ -110,7 +110,7 @@ export default function MediaSlot({
               onMouseEnter={(e) => (e.target as HTMLVideoElement).play()}
               onMouseLeave={(e) => (e.target as HTMLVideoElement).pause()}
             />
-          ) : thumbUrl ? (
+          ) : proxyUrl ? (
             <>
               {/* Loading spinner overlay */}
               {imgStatus === "loading" && (

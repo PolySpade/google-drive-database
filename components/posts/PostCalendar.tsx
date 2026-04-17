@@ -44,10 +44,21 @@ function formatMonthYear(year: number, month: number) {
 
 function toDateKey(date: string | null): string | null {
   if (!date) return null;
-  // Handle both YYYY-MM-DD and other formats
-  const d = new Date(date);
+  // Handle YYYY-MM-DDTHH:mm and YYYY-MM-DD
+  const datePart = date.split("T")[0];
+  const d = new Date(datePart + "T00:00:00");
   if (isNaN(d.getTime())) return null;
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+function formatTime(dt: string | null): string | null {
+  if (!dt || !dt.includes("T")) return null;
+  const time = dt.split("T")[1];
+  if (!time) return null;
+  const [h, m] = time.split(":").map(Number);
+  const ampm = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 || 12;
+  return `${h12}:${String(m).padStart(2, "0")} ${ampm}`;
 }
 
 export default function PostCalendar({
@@ -254,6 +265,9 @@ export default function PostCalendar({
                               className="truncate font-medium"
                               style={{ color: pc.color }}
                             >
+                              {formatTime(post.scheduled_at) && (
+                                <span className="opacity-70">{formatTime(post.scheduled_at)} </span>
+                              )}
                               {post.platforms.length > 1
                                 ? `${firstPlatform} +${post.platforms.length - 1}`
                                 : firstPlatform}
@@ -313,6 +327,13 @@ export default function PostCalendar({
                           <Badge label={post.status} />
                         </div>
 
+                        {/* Time */}
+                        {formatTime(post.scheduled_at) && (
+                          <p className="text-[10px] font-mono text-muted mb-1.5">
+                            {formatTime(post.scheduled_at)}
+                          </p>
+                        )}
+
                         {/* Caption */}
                         <p className="text-xs text-text line-clamp-2 mb-2">
                           {post.caption || (
@@ -333,9 +354,9 @@ export default function PostCalendar({
                         )}
 
                         {/* Thumbnail */}
-                        {post.media?.[0]?.drive_thumb_url && (
+                        {post.media?.[0]?.drive_file_id && (
                           <img
-                            src={post.media[0].drive_thumb_url}
+                            src={`/api/drive/thumb/${post.media[0].drive_file_id}`}
                             alt=""
                             className="w-full h-20 object-cover rounded-md mb-2"
                           />

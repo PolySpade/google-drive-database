@@ -8,7 +8,7 @@ import type { Brand } from "@/types";
 export interface FieldDef {
   key: string;
   label: string;
-  type: "text" | "number" | "select" | "multi-select" | "date" | "email" | "url" | "textarea" | "badge";
+  type: "text" | "number" | "select" | "multi-select" | "date" | "datetime" | "email" | "url" | "textarea" | "badge";
   required?: boolean;
   options?: string[];
   placeholder?: string;
@@ -137,6 +137,27 @@ export default function RecordModal({
                       </option>
                     ))}
               </select>
+            ) : field.type === "datetime" ? (
+              <div className="flex gap-2">
+                <input
+                  type="date"
+                  value={String(formData[field.key] || "").split("T")[0] || ""}
+                  onChange={(e) => {
+                    const time = String(formData[field.key] || "").split("T")[1] || "12:00";
+                    setValue(field.key, e.target.value ? `${e.target.value}T${time}` : "");
+                  }}
+                  className="flex-1 bg-bg border border-border rounded-lg px-3 py-2 text-sm text-text focus:outline-none focus:border-accent/40"
+                />
+                <input
+                  type="time"
+                  value={String(formData[field.key] || "").split("T")[1] || "12:00"}
+                  onChange={(e) => {
+                    const date = String(formData[field.key] || "").split("T")[0] || "";
+                    if (date) setValue(field.key, `${date}T${e.target.value}`);
+                  }}
+                  className="w-32 bg-bg border border-border rounded-lg px-3 py-2 text-sm text-text focus:outline-none focus:border-accent/40"
+                />
+              </div>
             ) : field.type === "textarea" ? (
               <textarea
                 value={String(formData[field.key] || "")}

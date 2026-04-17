@@ -131,9 +131,9 @@ export default function ProductsPage() {
       width: "48px",
       render: (p) => {
         const mainSlot = p.media_config?.square?.[0];
-        return mainSlot?.drive_thumb_url ? (
+        return mainSlot?.drive_file_id ? (
           <img
-            src={mainSlot.drive_thumb_url}
+            src={`/api/drive/thumb/${mainSlot.drive_file_id}`}
             alt=""
             className="w-10 h-10 rounded-md object-cover"
           />
@@ -314,9 +314,9 @@ export default function ProductsPage() {
             return (
               <div className="bg-surface border border-border rounded-xl overflow-hidden group">
                 <div className="aspect-square bg-bg flex items-center justify-center relative">
-                  {mainSlot?.drive_thumb_url ? (
+                  {mainSlot?.drive_file_id ? (
                     <img
-                      src={mainSlot.drive_thumb_url}
+                      src={`/api/drive/thumb/${mainSlot.drive_file_id}`}
                       alt={p.name}
                       className="w-full h-full object-cover"
                     />
@@ -370,9 +370,9 @@ export default function ProductsPage() {
               <div className="bg-surface border border-border rounded-xl overflow-hidden group">
                 {/* Hero image — large */}
                 <div className="relative bg-bg">
-                  {mainSlot?.drive_thumb_url ? (
+                  {mainSlot?.drive_file_id ? (
                     <img
-                      src={mainSlot.drive_thumb_url}
+                      src={`/api/drive/thumb/${mainSlot.drive_file_id}`}
                       alt={p.name}
                       className="w-full aspect-[4/3] object-cover"
                     />
@@ -413,9 +413,9 @@ export default function ProductsPage() {
                         key={slot.slot_key}
                         className="w-12 h-12 rounded-md overflow-hidden shrink-0 border border-border/50"
                       >
-                        {slot.drive_thumb_url ? (
+                        {slot.drive_file_id ? (
                           <img
-                            src={slot.drive_thumb_url}
+                            src={`/api/drive/thumb/${slot.drive_file_id}`}
                             alt={slot.slot_label}
                             className="w-full h-full object-cover"
                           />

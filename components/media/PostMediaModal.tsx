@@ -152,9 +152,9 @@ export default function PostMediaModal({
             <div className="grid grid-cols-4 gap-2">
               {images.map((img) => (
                 <div key={img.id} className="relative group aspect-square">
-                  {img.drive_thumb_url ? (
+                  {img.drive_file_id ? (
                     <img
-                      src={img.drive_thumb_url}
+                      src={`/api/drive/thumb/${img.drive_file_id}`}
                       alt={img.drive_file_name || ""}
                       className="w-full h-full rounded-lg object-cover"
                     />
